@@ -2,10 +2,37 @@ package errors
 
 import (
 	"encoding/json"
+	"fmt"
 	"testing"
 
 	"github.com/stretchr/testify/require"
 )
+
+func TestUnmarshalJSONLegacyClass(t *testing.T) {
+	const code = 123
+	const message = "legacy error"
+	for _, tt := range []struct {
+		class   int
+		rfcCode ErrCodeText
+	}{
+		{class: -1},
+		{class: 0},
+		{class: 1, rfcCode: "autoid:123"},
+		{class: 27, rfcCode: "util:123"},
+		{class: 28},
+	} {
+		t.Run(fmt.Sprintf("class=%d", tt.class), func(t *testing.T) {
+			data := []byte(fmt.Sprintf(`{"class":%d,"code":%d,"message":%q}`, tt.class, code, message))
+			var e Error
+			require.NotPanics(t, func() {
+				require.NoError(t, json.Unmarshal(data, &e))
+			})
+			require.Equal(t, tt.rfcCode, e.codeText)
+			require.Equal(t, ErrCode(code), e.Code())
+			require.Equal(t, message, e.GetMsg())
+		})
+	}
+}
 
 func TestUnmarshalJSONClearsLocalState(t *testing.T) {
 	e := Error{
