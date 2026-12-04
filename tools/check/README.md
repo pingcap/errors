@@ -8,7 +8,7 @@ Keep cause text literal and pass format arguments to the template methods instea
 
 In the future versions we will remove support for passing format arguments directly to `*Cause` methods, and only the template methods will accept formatting arguments.
 
-Currently, you can enforce this in downstream repositories using the [Ruleguard rules](check/ruleguard/pingcap-errors.go).
+Currently, you can enforce this in downstream repositories using the [Ruleguard rules](ruleguard/pingcap-errors.go).
 
 ## Setup with golangci-lint
 

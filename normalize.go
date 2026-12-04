@@ -362,7 +362,8 @@ func (e *Error) Cause() error {
 
 // FastGenWithCause generates a stackless error with the same class and code,
 // using the cause's error text as a literal message without formatting arguments.
-// Only use it as errorTemplate.Wrap(err).FastGenWithCause().
+// Only use it as errorTemplate.Wrap(err).FastGenWithCause(),
+// and errorTemplate should not expect any arguments.
 // To format the template with arguments, use FastGenByArgs instead.
 func (e *Error) FastGenWithCause(args ...any) error {
 	// Handle deprecated usage.
@@ -372,14 +373,15 @@ func (e *Error) FastGenWithCause(args ...any) error {
 	err := *e
 	if e.cause != nil {
 		err.message = e.cause.Error()
-		err.args = nil
 	}
+	err.args = nil
 	return SuspendStack(&err)
 }
 
 // GenWithStackByCause generates an error with a stack trace and the same class
 // and code, using the cause's error text as a literal message without formatting arguments.
-// Only use it as errorTemplate.Wrap(err).GenWithStackByCause().
+// Only use it as errorTemplate.Wrap(err).GenWithStackByCause(),
+// and errorTemplate should not expect any arguments.
 // To format the template with arguments, use GenWithStackByArgs instead.
 func (e *Error) GenWithStackByCause(args ...any) error {
 	// Handle deprecated usage.
@@ -389,8 +391,8 @@ func (e *Error) GenWithStackByCause(args ...any) error {
 	err := *e
 	if e.cause != nil {
 		err.message = e.cause.Error()
-		err.args = nil
 	}
+	err.args = nil
 	err.fillLineAndFile(1)
 	return AddStack(&err)
 }
