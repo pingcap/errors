@@ -4,6 +4,7 @@ import (
 	stderrors "errors"
 	"fmt"
 	"regexp"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -265,12 +266,23 @@ func TestGenWithStackByCauseRedaction(t *testing.T) {
 	}
 }
 
-func TestFastGenWithCauseDeprecatedArgs(t *testing.T) {
+func TestGenWithCauseDeprecatedArgs(t *testing.T) {
 	// Note: using the *Cause() functions with args is deprecated.
 	// The following tests ensure that the deprecated usage still behave as expected.
 	errTest := Normalize("foo %s", RFCCodeText("Internal:Test"))
 	require.EqualError(t, errTest.FastGenWithCause("bar"), "[Internal:Test]foo bar")
-	require.EqualError(t, errTest.GenWithStackByCause("baz"), "[Internal:Test]foo baz")
+	_, file, line, _ := runtime.Caller(0)
+	err := errTest.GenWithStackByCause("baz")
+	require.EqualError(t, err, "[Internal:Test]foo baz")
+	stacked := err.(*withStack)
+	gotFile, gotLine := stacked.error.(*Error).Location()
+	require.Equal(t, file, gotFile)
+	require.Equal(t, line+1, gotLine)
+	frames := stacked.StackTrace()
+	require.GreaterOrEqual(t, len(frames), 2)
+	require.Equal(t, "(*Error).GenWithStackByCause", fmt.Sprintf("%n", frames[0]))
+	require.Equal(t, file, frames[1].file())
+	require.Equal(t, line+1, frames[1].line())
 }
 
 func TestFastGenWithCauseRedaction(t *testing.T) {

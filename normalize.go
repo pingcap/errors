@@ -223,10 +223,14 @@ func (e *Error) GenWithStack(format string, args ...any) error {
 // GenWithStackByArgs generates a new *Error with the same class and code, and new arguments.
 func (e *Error) GenWithStackByArgs(args ...any) error {
 	err := *e
-	err.args = freezeHackedStringArgs(args)
-	RedactErrorArg(err.args, e.redactArgsPos)
+	err.setArgs(args)
 	err.fillLineAndFile(1)
 	return AddStack(&err)
+}
+
+func (e *Error) setArgs(args []any) {
+	e.args = freezeHackedStringArgs(args)
+	RedactErrorArg(e.args, e.redactArgsPos)
 }
 
 // FastGen generates a new *Error with the same class and code, and a new formatted message.
@@ -384,15 +388,17 @@ func (e *Error) FastGenWithCause(args ...any) error {
 // and errorTemplate should not expect any arguments.
 // To format the template with arguments, use GenWithStackByArgs instead.
 func (e *Error) GenWithStackByCause(args ...any) error {
-	// Handle deprecated usage.
-	if len(args) > 0 {
-		return e.GenWithStackByArgs(args...)
-	}
 	err := *e
-	if e.cause != nil {
-		err.message = e.cause.Error()
+	// Handle deprecated usage.
+	// FIXME: should forward to GenWithStackByArgs directly, but that messes up stack trace, so here we are.
+	if len(args) > 0 {
+		err.setArgs(args)
+	} else {
+		if err.cause != nil {
+			err.message = err.cause.Error()
+		}
+		err.args = nil
 	}
-	err.args = nil
 	err.fillLineAndFile(1)
 	return AddStack(&err)
 }
