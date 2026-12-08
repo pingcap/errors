@@ -1,0 +1,15 @@
+version: "2"
+linters:
+  default: none
+  enable:
+    - gocritic
+
+  settings:
+    gocritic:
+      disable-all: true
+      enabled-checks:
+        - ruleguard
+      settings:
+        ruleguard:
+          failOn: all
+          rules: '${config-path}/../ruleguard/pingcap-errors.go'
