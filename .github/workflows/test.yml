@@ -49,7 +49,7 @@ jobs:
         shell: bash
         run: |
           status=0
-          output=$(./run-golangci-lint.sh --uniq-by-line=false --show-stats=false \
+          output=$(./run-golangci-lint.sh --uniq-by-line=false --max-same-issues=0 --show-stats=false \
             --output.text.colors=false --output.text.print-issued-lines=false) || status=$?
           if [[ $status -ne 1 ]]; then
             printf 'Expected golangci-lint to exit with status 1, got %s\n%s\n' "$status" "$output" >&2
@@ -59,4 +59,8 @@ jobs:
           diff -u - <(printf '%s\n' "$output") <<'EXPECTED'
           sample.go:13:15: ruleguard: Use FastGenByArgs for template arguments. Call FastGenWithCause() with no arguments to render a wrapped cause. (gocritic)
           sample.go:14:15: ruleguard: Use GenWithStackByArgs for template arguments. Call GenWithStackByCause() with no arguments to render a wrapped cause. (gocritic)
+          sample.go:18:2: ruleguard: Use FastGenByArgs for template arguments. Call FastGenWithCause() with no arguments to render a wrapped cause. (gocritic)
+          sample.go:19:2: ruleguard: Use GenWithStackByArgs for template arguments. Call GenWithStackByCause() with no arguments to render a wrapped cause. (gocritic)
+          sample.go:24:2: ruleguard: Use FastGenByArgs for template arguments. Call FastGenWithCause() with no arguments to render a wrapped cause. (gocritic)
+          sample.go:27:2: ruleguard: Use GenWithStackByArgs for template arguments. Call GenWithStackByCause() with no arguments to render a wrapped cause. (gocritic)
           EXPECTED
